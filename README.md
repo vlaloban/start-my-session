@@ -49,21 +49,3 @@ Each greeting uses account capacity, including the CLI's own context. Paid credi
 Run `./check.sh` to test scheduling, pause, disconnect and preference storage without sending messages. To update the installed app, quit it, run `./build.sh` again and reopen it.
 
 The OpenAI and Anthropic icons come from [Lobe Icons](https://github.com/lobehub/lobe-icons). Their [MIT license](Resources/LICENSE) is included.
-
-## Sign and notarize a release
-
-Use Xcode and a [Developer ID Application certificate](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/) with its private key in Keychain. Check available identities with `security find-identity -v -p codesigning`. If you have several Developer ID Application certificates, set `SIGNING_IDENTITY` to the full certificate name.
-
-Create a local Keychain profile once. Follow the prompts for an App Store Connect API key or an Apple Account, team ID and app-specific password.
-
-```sh
-xcrun notarytool store-credentials start-my-session
-```
-
-Choose the release version and run the script.
-
-```sh
-./notarize.sh 1.0.1
-```
-
-The script tests the app, builds both architectures, signs with the hardened runtime and submits a ZIP to [Apple's notary service](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution/). After acceptance it attaches the ticket and checks the extracted app with Gatekeeper. The final line gives the checksum and path of the ZIP for GitHub Releases. Publishing remains a separate step.

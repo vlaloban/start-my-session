@@ -3,3 +3,4 @@
 *.app/
 *.p8
 *.p12
+/notarize.sh
