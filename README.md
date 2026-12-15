@@ -4,11 +4,15 @@ A macOS menu bar app that sends a short "Hello" through Claude Code and Codex on
 
 ## Install
 
-You need macOS 14 or later and the Xcode Command Line Tools. Run `xcode-select --install` if you need the build tools.
+[Download Start My Session for macOS](https://github.com/vlaloban/start-my-session/releases/latest/download/Start-My-Session.zip) (Apple silicon and Intel, macOS 14 or later).
+
+Unzip the download, drag **Start My Session.app** to Applications and open it. Click the speech bubbles in the menu bar. The app is locally signed and has not been notarized by Apple. If macOS blocks launch, see [Apple's guidance](https://support.apple.com/en-us/102445).
 
 Install Claude Code, Codex, or both. The app looks in Homebrew's standard locations, `~/.local/bin`, and Node installations managed by nvm. Use a Claude subscription or ChatGPT login with access to your chosen model.
 
-From the project directory, run
+## Build from source
+
+Skip this step if you downloaded the app. Run `xcode-select --install` if you need the Xcode Command Line Tools. From the project directory, run
 
 ```sh
 ./build.sh
