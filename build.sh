@@ -1,7 +1,7 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")"
-app="$HOME/Applications/Start My Session.app"
+app="${BUILD_DIR:-$HOME/Applications}/Start My Session.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 swiftc -swift-version 5 -parse-as-library -target "$(uname -m)"-apple-macosx14.0 Sources/*.swift -o "$app/Contents/MacOS/StartMySession"
 cp Resources/{*.svg,session.zsh,LICENSE} "$app/Contents/Resources/"
