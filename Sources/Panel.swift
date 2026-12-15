@@ -3,20 +3,58 @@ import SwiftUI
 struct Times: View {
   let plan: Plan
   var body: some View {
-    HStack(spacing: 6) {
-      Image(systemName: "clock")
+    HStack(spacing: 4) {
+      Image(systemName: "clock").frame(width: 17).padding(.trailing, 3)
       ForEach(plan.preview(), id: \.self) { date in
         let days = Calendar.current.dateComponents(
           [.day], from: Calendar.current.startOfDay(for: Date()),
           to: Calendar.current.startOfDay(for: date)
         ).day!
         Text(clock(date) + (days > 0 ? " +\(days)" : ""))
+          .frame(width: 52, alignment: .leading)
           .help(
             date.formatted(.dateTime.day().month(.wide).year().locale(Locale(identifier: "en_GB")))
               + " · " + clock(date))
         if date != plan.preview().last { Text("·") }
       }
-    }.font(.caption).monospacedDigit().foregroundStyle(.secondary)
+    }.fixedSize().font(.caption).monospacedDigit().foregroundStyle(.secondary)
+  }
+}
+
+private struct ModelPicker: NSViewRepresentable {
+  @ObservedObject var account: Account
+
+  @MainActor final class Coordinator: NSObject {
+    let account: Account
+    init(_ account: Account) { self.account = account }
+    @objc func selectModel(_ sender: NSPopUpButton) {
+      let index = sender.indexOfSelectedItem
+      guard account.p.models.indices.contains(index) else { return }
+      account.model = account.p.models[index]
+    }
+  }
+
+  func makeCoordinator() -> Coordinator { Coordinator(account) }
+
+  func makeNSView(context: Context) -> NSPopUpButton {
+    let button = NSPopUpButton(frame: .zero, pullsDown: false)
+    button.controlSize = .small
+    button.font = .systemFont(ofSize: 12)
+    button.addItems(withTitles: account.p.models.map(account.p.label))
+    button.setAccessibilityLabel("Model for " + account.p.name)
+    button.target = context.coordinator
+    button.action = #selector(Coordinator.selectModel(_:))
+    return button
+  }
+
+  func updateNSView(_ button: NSPopUpButton, context: Context) {
+    button.selectItem(withTitle: account.p.label(account.model))
+  }
+
+  func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSPopUpButton, context: Context)
+    -> CGSize?
+  {
+    proposal.replacingUnspecifiedDimensions(by: nsView.intrinsicContentSize)
   }
 }
 
@@ -28,24 +66,22 @@ struct AccountRow: View {
       HStack(spacing: 7) {
         Image(nsImage: a.p.logo).resizable().aspectRatio(contentMode: .fit).frame(
           width: 17, height: 17)
-        Text(a.p.name).fontWeight(.medium)
+        Text(a.p.name).fontWeight(.medium).frame(width: 70, alignment: .leading)
         if a.connected {
           Circle().fill(.green).frame(width: 7, height: 7).help("Connected")
           Spacer()
-          Picker("", selection: $a.model) {
-            ForEach(a.p.models, id: \.self) { m in Text(a.p.label(m)).tag(m) }
-          }.buttonStyle(.automatic).labelsHidden().frame(width: 121).controlSize(.small)
+          ModelPicker(account: a).frame(width: 128, height: 23)
           Button {
             a.send()
           } label: {
-            Image(systemName: "paperplane")
+            Image(systemName: "paperplane").frame(width: 19, height: 22).contentShape(Rectangle())
           }
           .help("Send now").disabled(a.sending)
           Button {
             draft = nil
             a.disconnect()
           } label: {
-            Image(systemName: "minus.circle")
+            Image(systemName: "minus.circle").frame(width: 19, height: 22).contentShape(Rectangle())
           }
           .help("Disconnect from Start My Session").disabled(a.sending)
         } else {
@@ -58,9 +94,9 @@ struct AccountRow: View {
             Button("Connect") { a.refresh(connect: true) }.foregroundStyle(Color.accentColor)
           }
         }
-      }.frame(height: 22)
+      }.frame(height: 24)
       if a.connected {
-        HStack(spacing: 8) {
+        HStack(spacing: 7) {
           Button {
             a.togglePause()
           } label: {
@@ -77,6 +113,7 @@ struct AccountRow: View {
           } label: {
             HStack(spacing: 4) {
               Text("\(a.plan.minutes/60)h \(a.plan.minutes%60)m")
+                .monospacedDigit().frame(width: 65, alignment: .leading)
               Image(systemName: draft == nil ? "chevron.down" : "chevron.up").font(.caption2)
             }
           }.help("Start time and interval")
@@ -100,15 +137,15 @@ struct AccountRow: View {
                 get: { d.wrappedValue.minutes / 60 },
                 set: { d.wrappedValue.changeInterval($0 * 60 + d.wrappedValue.minutes % 60) }),
               in: 1...23
-            ).fixedSize()
+            ).fixedSize().frame(width: 59, alignment: .trailing)
             Stepper(
               "\(d.wrappedValue.minutes%60)m",
               value: Binding(
                 get: { d.wrappedValue.minutes % 60 },
                 set: { d.wrappedValue.changeInterval(d.wrappedValue.minutes / 60 * 60 + $0) }),
               in: 0...59
-            ).fixedSize()
-          }.controlSize(.small)
+            ).fixedSize().frame(width: 59, alignment: .trailing)
+          }.controlSize(.small).monospacedDigit()
           HStack {
             Times(plan: d.wrappedValue)
             Spacer()
@@ -121,7 +158,7 @@ struct AccountRow: View {
             }.foregroundStyle(Color.accentColor)
           }
         } else if !a.plan.paused {
-          Times(plan: a.plan).padding(.leading, 25)
+          Times(plan: a.plan)
         }
       }
     }.buttonStyle(.plain)
@@ -141,10 +178,10 @@ struct Panel: View {
         Button {
           NSApp.terminate(nil)
         } label: {
-          Image(systemName: "power")
+          Image(systemName: "power").frame(width: 19, height: 22).contentShape(Rectangle())
         }.buttonStyle(.plain).help("Quit")
       }
-    }.padding(15).frame(width: 348).onAppear { s.refresh() }
+    }.padding(15).frame(width: 354).onAppear { s.refresh() }
       .onReceive(
         NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
       ) { _ in s.refresh() }

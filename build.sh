@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 app="${BUILD_DIR:-$HOME/Applications}/Start My Session.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 swiftc -swift-version 5 -parse-as-library -target "$(uname -m)"-apple-macosx14.0 Sources/*.swift -o "$app/Contents/MacOS/StartMySession"
-cp Resources/{*.svg,session.zsh,LICENSE} "$app/Contents/Resources/"
+cp Resources/{*.svg,session.zsh,LICENSE,AppIcon.icns} "$app/Contents/Resources/"
 for provider in openai anthropic; do
 cat > "$app/Contents/Resources/$provider.command" <<SCRIPT
 #!/bin/zsh -f
@@ -15,6 +15,7 @@ done
 cat > "$app/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
+<key>CFBundleIconFile</key><string>AppIcon.icns</string>
 <key>CFBundleExecutable</key><string>StartMySession</string>
 <key>CFBundleName</key><string>Start My Session</string>
 <key>CFBundleIdentifier</key><string>app.startmysession.mac</string>
